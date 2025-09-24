@@ -81,6 +81,23 @@ getDefaultLanguage().then((defaultLanguage) => {
       navigator.userLanguage,
   );
   i18n.locale = matchedLocale;
+  if (document && document.documentElement) {
+    document.documentElement.setAttribute('lang', matchedLocale);
+  }
 });
+
+// Keep <html lang> in sync when locale changes later
+if (i18n && i18n.vm) {
+  i18n.vm.$watch(
+    function () {
+      return i18n.locale;
+    },
+    function (newLocale) {
+      if (document && document.documentElement) {
+        document.documentElement.setAttribute('lang', newLocale);
+      }
+    },
+  );
+}
 
 export default i18n;

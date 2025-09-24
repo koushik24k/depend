@@ -87,7 +87,7 @@ function createVueApp() {
 
   Vue.prototype.$version = version;
 
-  new Vue({
+  const app = new Vue({
     el: '#app',
     router,
     template: '<App/>',
@@ -96,4 +96,36 @@ function createVueApp() {
     },
     i18n,
   });
+
+  // Ensure <html lang> reflects the active locale and stays in sync
+  if (document && document.documentElement) {
+    document.documentElement.setAttribute('lang', i18n.locale || 'en');
+  }
+  if (i18n && i18n.vm && i18n.vm.$watch) {
+    i18n.vm.$watch(
+      function () {
+        return i18n.locale;
+      },
+      function (newLocale) {
+        if (document && document.documentElement) {
+          document.documentElement.setAttribute('lang', newLocale || 'en');
+        }
+      },
+    );
+  } else {
+    Vue.nextTick(() => {
+      if (i18n && i18n.vm && i18n.vm.$watch) {
+        i18n.vm.$watch(
+          function () {
+            return i18n.locale;
+          },
+          function (newLocale) {
+            if (document && document.documentElement) {
+              document.documentElement.setAttribute('lang', newLocale || 'en');
+            }
+          },
+        );
+      }
+    });
+  }
 }
